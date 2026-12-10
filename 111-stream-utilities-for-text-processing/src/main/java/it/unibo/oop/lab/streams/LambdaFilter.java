@@ -41,7 +41,9 @@ public final class LambdaFilter extends JFrame {
         /**
          * Commands.
          */
-        IDENTITY("No modifications", Function.identity());
+        IDENTITY("No modifications", Function.identity()),
+        LOWERCASE("Convert to lowercase", s -> s.toLowerCase()),
+        CHAR_COUNT("Count the number of chars", s -> String.valueOf(s.chars().count()));
 
         private final String commandName;
         private final Function<String, String> fun;
