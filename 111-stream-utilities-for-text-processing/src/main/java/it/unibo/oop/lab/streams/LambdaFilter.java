@@ -7,8 +7,13 @@ import java.awt.GridLayout;
 import java.awt.LayoutManager;
 import java.awt.Toolkit;
 import java.io.Serial;
+import java.lang.reflect.Array;
+import java.util.Arrays;
 import java.util.Objects;
+import java.util.TreeMap;
+import java.util.TreeSet;
 import java.util.function.Function;
+import java.util.stream.Collectors;
 
 import javax.swing.BorderFactory;
 import javax.swing.JButton;
@@ -43,7 +48,20 @@ public final class LambdaFilter extends JFrame {
          */
         IDENTITY("No modifications", Function.identity()),
         LOWERCASE("Convert to lowercase", s -> s.toLowerCase()),
-        CHAR_COUNT("Count the number of chars", s -> String.valueOf(s.chars().count()));
+        CHAR_COUNT("Count the number of chars", s -> String.valueOf(s.chars().count())),
+        LINES_COUNT("Count the number of lines", s -> String.valueOf(s.lines().count())),
+        ALPH_ORDER("List all the words in alphabetical order", s -> Arrays.stream(s.split(" "))
+            .filter(w -> !w.isEmpty())
+            .sorted()
+            .collect(Collectors.joining(" "))),
+        WORD_COUNT("Write the count for each word", s -> Arrays.stream(s.split(" "))
+            .filter(w -> !w.isEmpty())
+            .collect(Collectors.groupingBy(
+                w -> w, TreeMap::new, Collectors.counting()
+            ))
+            .entrySet().stream()
+            .map(e -> e.getKey() + " -> " + e.getValue())
+            .collect(Collectors.joining(" ")));
 
         private final String commandName;
         private final Function<String, String> fun;
