@@ -7,11 +7,9 @@ import java.awt.GridLayout;
 import java.awt.LayoutManager;
 import java.awt.Toolkit;
 import java.io.Serial;
-import java.lang.reflect.Array;
 import java.util.Arrays;
 import java.util.Objects;
 import java.util.TreeMap;
-import java.util.TreeSet;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
@@ -41,27 +39,27 @@ public final class LambdaFilter extends JFrame {
 
     @Serial
     private static final long serialVersionUID = 1760990730218643730L;
+    
+    private static final String ANY_NON_WORD = "(\\s|\\p{Punct})+";
 
     private enum Command {
         /**
          * Commands.
          */
         IDENTITY("No modifications", Function.identity()),
-        LOWERCASE("Convert to lowercase", s -> s.toLowerCase()),
-        CHAR_COUNT("Count the number of chars", s -> String.valueOf(s.chars().count())),
-        LINES_COUNT("Count the number of lines", s -> String.valueOf(s.lines().count())),
-        ALPH_ORDER("List all the words in alphabetical order", s -> Arrays.stream(s.split(" "))
-            .filter(w -> !w.isEmpty())
+        LOWERCASE("Convert to lowercase", String::toLowerCase),
+        // CHAR_COUNT("Count the number of chars", s -> String.valueOf(s.chars().count())),
+        CHAR_COUNT("Count the number of chars", s -> Integer.toString(s.length())),
+        LINES_COUNT("Count the number of lines", s -> Long.toString(s.chars().filter(m -> m == '\n').count() +1 )),
+        ALPH_ORDER("List all the words in alphabetical order", s -> Arrays.stream(s.split(ANY_NON_WORD))
             .sorted()
-            .collect(Collectors.joining(" "))),
-        WORD_COUNT("Write the count for each word", s -> Arrays.stream(s.split(" "))
-            .filter(w -> !w.isEmpty())
-            .collect(Collectors.groupingBy(
-                w -> w, TreeMap::new, Collectors.counting()
-            ))
+            .collect(Collectors.joining("\n"))),
+        WORD_COUNT("Write the count for each word", s -> Arrays.stream(s.split(ANY_NON_WORD))
+            // .collect(Collectors.groupingBy(w -> w, TreeMap::new, Collectors.counting()))
+            .collect(Collectors.groupingBy(Function.identity(), Collectors.counting()))
             .entrySet().stream()
             .map(e -> e.getKey() + " -> " + e.getValue())
-            .collect(Collectors.joining(" ")));
+            .collect(Collectors.joining("\n")));
 
         private final String commandName;
         private final Function<String, String> fun;
