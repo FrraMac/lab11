@@ -42,7 +42,7 @@ class TestListSumClassic {
          */
         long time;
         for (final int threads: new int[] {1, 2, 3, 8, 16, 32 }) {
-            final SumList sumList = new MultiThreadedListSumClassic(threads);
+            final SumList sumList = new MultiThreadedListSumWithStreams(threads);
             time = System.currentTimeMillis();
             assertEquals(sum, sumList.sum(list));
             IO.println("Tried with " + threads + " thread: "
